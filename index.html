@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onki-Quiz · Erinnerungen</title>
+<style>
+:root{--bg:#10131b;--panel:#1a2030;--muted:#aeb8ca;--ink:#f6f7fb;--accent:#f4bd65;--line:#30394d;--good:#7ed6a3;--bad:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2d3850 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:58px 20px 34px;text-align:center}header .eyebrow{color:var(--accent);letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;font-weight:700}
+h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.04;margin:12px 0}header p{color:var(--muted);max-width:620px;margin:12px auto}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px 28px}
+nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 13px;font-size:.9rem}nav a:hover{border-color:var(--accent);color:var(--accent)}
+main{max-width:1000px;margin:auto;padding:0 16px 70px}section{margin:22px 0 30px;padding:clamp(18px,4vw,30px);background:rgba(26,32,48,.94);border:1px solid var(--line);border-radius:22px;scroll-margin-top:15px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:1.55rem;margin:0}.sub{color:var(--muted);margin:4px 0 0}.counter{color:var(--accent);font-variant-numeric:tabular-nums}
+.viewer{position:relative;background:#0a0d13;border-radius:16px;overflow:hidden;display:grid;place-items:center;min-height:260px}
+.viewer img{display:block;max-width:100%;width:100%;height:min(64vh,620px);object-fit:contain}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+button{background:#293247;border:1px solid #46516a;color:var(--ink);padding:10px 17px;border-radius:12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:750}
+button:disabled{opacity:.35;cursor:not-allowed}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}.dot{width:7px;height:7px;border-radius:50%;background:#59647b}.dot.active{background:var(--accent);transform:scale(1.35)}
+.quiz-image{max-height:520px;object-fit:contain;width:100%;background:#0a0d13;border-radius:16px}
+.range-wrap{margin:18px 0}.range-wrap input{width:100%;accent-color:var(--accent);cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.guess{font-size:1.25rem;font-weight:700;text-align:center;margin:10px}
+.feedback{margin-top:14px;padding:13px 15px;border-radius:12px;background:#252e40;display:none}
+.feedback.good{display:block;border:1px solid var(--good)}.feedback.bad{display:block;border:1px solid var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sort-card{background:#111722;border:1px solid var(--line);border-radius:14px;padding:9px;cursor:grab;min-width:0}
+.sort-card img{width:100%;height:220px;object-fit:contain;background:#080b10;border-radius:9px;display:block}
+.sort-actions{display:flex;justify-content:center;gap:8px;margin-top:8px}.sort-actions button{padding:6px 12px}
+.sort-card.dragging{opacity:.35;border-color:var(--accent)}
+.note{color:var(--muted);font-size:.9rem}.video-empty{border:1px dashed #59647b;border-radius:15px;padding:25px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:#818da2;padding:0 16px 35px;font-size:.85rem}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.sort-card img{height:240px}}
+</style></head>
+<body>
+<header><div class="eyebrow">Ein kleines Erinnerungsquiz</div><h1>Weißt du noch?</h1><p>Bilder anschauen, Erinnerungen sortieren und dein Zeitgefühl testen.</p></header>
+<nav>
+<a href="#onki">Onki</a><a href="#schoene">Schöne Bilder</a><a href="#wann">Wann war das?</a><a href="#weihnachten">Weihnachten</a><a href="#videos">Filme</a><a href="#abstand">Zeitabstand</a>
+</nav>
+<main>
+<section id="onki"><div class="section-head"><div><h2>Onki</h2><p class="sub">Alle Bilder nacheinander ansehen.</p></div><div class="counter" id="onki-count"></div></div>
+<div class="viewer"><img id="onki-img" alt="Onki-Bild"></div><div class="controls"><button onclick="step('onki',-1)">← Zurück</button><button onclick="step('onki',1)">Weiter →</button></div><div class="dots" id="onki-dots"></div></section>
+<section id="schoene"><div class="section-head"><div><h2>Schöne Bilder</h2><p class="sub">Eine kleine Galerie.</p></div><div class="counter" id="schoene-count"></div></div>
+<div class="viewer"><img id="schoene-img" alt="Schönes Erinnerungsbild"></div><div class="controls"><button onclick="step('schoene',-1)">← Zurück</button><button onclick="step('schoene',1)">Weiter →</button></div><div class="dots" id="schoene-dots"></div></section>
+<section id="wann"><div class="section-head"><div><h2>Wann wurde das aufgenommen?</h2><p class="sub">Schätze das Datum mit dem Schieberegler.</p></div></div>
+<img class="quiz-image" src="assets/wann-01.jpg" alt="Datumsquiz-Bild">
+<div class="range-wrap"><div class="guess" id="date-value">23.12.2020</div><input id="date-slider" type="range" min="0" max="6208" value="4018"><div class="range-labels"><span>2010</span><span>2026</span></div></div>
+<div class="controls"><button class="primary" onclick="checkDate()">Abgeben</button></div><div id="date-feedback" class="feedback" aria-live="polite"></div></section>
+<section id="weihnachten"><div class="section-head"><div><h2>Weihnachtserinnerungen</h2><p class="sub">Bringe die vier Bilder vom ältesten zum neuesten in die richtige Reihenfolge. Ziehen oder die Pfeile nutzen.</p></div></div>
+<div class="cards" id="sort-cards"></div><div class="controls"><button class="primary" onclick="checkOrder()">Reihenfolge prüfen</button><button onclick="shuffleOrder()">Neu mischen</button></div><div id="order-feedback" class="feedback" aria-live="polite"></div></section>
+<section id="videos"><div class="section-head"><div><h2>Filme</h2><p class="sub">Alle Videos hintereinander.</p></div></div>
+<div class="video-empty">Im hochgeladenen ZIP-Ordner waren keine Videodateien enthalten. Wenn du sie ergänzt, können sie hier automatisch als Videoliste eingebaut werden.</div></section>
+<section id="abstand"><div class="section-head"><div><h2>Wie viel Zeit liegt dazwischen?</h2><p class="sub">Schätze den Abstand zwischen diesen beiden Bildern.</p></div></div>
+<div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><img class="quiz-image" src="assets/zeitabstand-01.jpg" alt="Erstes Bild"><p class="note" style="text-align:center">Bild A</p></div><div><img class="quiz-image" src="assets/zeitabstand-02.jpg" alt="Zweites Bild"><p class="note" style="text-align:center">Bild B</p></div></div>
+<div class="range-wrap"><div class="guess"><span id="gap-value">200</span> Tage</div><input id="gap-slider" type="range" min="0" max="1000" value="200"><div class="range-labels"><span>0 Tage</span><span>1000 Tage</span></div></div>
+<div class="controls"><button class="primary" onclick="checkGap()">Abgeben</button></div><div id="gap-feedback" class="feedback" aria-live="polite"></div></section>
+</main><footer>Privates Erinnerungsquiz · Die Bilder liegen direkt in diesem GitHub-Pages-Projekt.</footer>
+<script>
+const galleries={
+ onki:["onki-01.jpg", "onki-02.jpg", "onki-03.jpg", "onki-04.jpg", "onki-05.jpg", "onki-06.jpg", "onki-07.jpg", "onki-08.jpg", "onki-09.jpg", "onki-10.jpg", "onki-11.jpg", "onki-12.jpg", "onki-13.jpg", "onki-14.jpg", "onki-15.jpg", "onki-16.jpg", "onki-17.jpg", "onki-18.jpg", "onki-19.jpg", "onki-20.jpg", "onki-21.jpg", "onki-22.jpg", "onki-23.jpg", "onki-24.jpg", "onki-25.jpg", "onki-26.jpg", "onki-27.jpg", "onki-28.jpg", "onki-29.jpg", "onki-30.jpg", "onki-31.jpg"],
+ schoene:["schoene-bilder-01.jpg", "schoene-bilder-02.jpg", "schoene-bilder-03.jpg", "schoene-bilder-04.jpg", "schoene-bilder-05.jpg", "schoene-bilder-06.jpg"]
+};
+const state={onki:0,schoene:0};
+function renderGallery(k){const a=galleries[k],i=state[k];document.getElementById(k+'-img').src='assets/'+a[i];document.getElementById(k+'-count').textContent=(i+1)+' / '+a.length;document.getElementById(k+'-dots').innerHTML=a.map((_,n)=>`<span class="dot ${n===i?'active':''}"></span>`).join('')}
+function step(k,d){state[k]=(state[k]+d+galleries[k].length)%galleries[k].length;renderGallery(k)}
+Object.keys(galleries).forEach(renderGallery);
+const start=new Date(Date.UTC(2010,0,1));
+const targetDate=new Date(Date.UTC(2026,11,23));
+const targetDay=Math.round((targetDate-start)/86400000);
+const dateSlider=document.getElementById('date-slider');
+function chosenDate(){let d=new Date(start);d.setUTCDate(d.getUTCDate()+Number(dateSlider.value));return d}
+function fmt(d){return d.toLocaleDateString('de-DE',{timeZone:'UTC'})}
+dateSlider.addEventListener('input',()=>document.getElementById('date-value').textContent=fmt(chosenDate()));
+document.getElementById('date-value').textContent=fmt(chosenDate());
+function showFeedback(id,cls,msg){let e=document.getElementById(id);e.className='feedback '+cls;e.textContent=msg}
+function checkDate(){let v=Number(dateSlider.value),diff=Math.abs(v-targetDay);let msg=diff===0?'Volltreffer! Das Datum ist genau richtig.':`Fast! Du lagst ${diff} Tag${diff===1?'':'e'} daneben. Das richtige Datum war ${fmt(targetDate)}.`;showFeedback('date-feedback',diff<=7?'good':'bad',msg)}
+const original=['weihnachten-01.jpg','weihnachten-02.jpg','weihnachten-03.jpg','weihnachten-04.jpg'];
+let order=[...original].sort(()=>Math.random()-.5),dragIndex=null;
+function renderOrder(){let root=document.getElementById('sort-cards');root.innerHTML='';order.forEach((f,i)=>{let card=document.createElement('div');card.className='sort-card';card.draggable=true;card.dataset.index=i;card.innerHTML=`<img src="assets/${f}" alt="Weihnachtsbild ${i+1}"><div class="sort-actions"><button aria-label="Nach links" ${i===0?'disabled':''}>←</button><button aria-label="Nach rechts" ${i===order.length-1?'disabled':''}>→</button></div>`;let [left,right]=card.querySelectorAll('button');left.onclick=()=>move(i,-1);right.onclick=()=>move(i,1);card.addEventListener('dragstart',()=>{dragIndex=i;card.classList.add('dragging')});card.addEventListener('dragend',()=>card.classList.remove('dragging'));card.addEventListener('dragover',e=>e.preventDefault());card.addEventListener('drop',e=>{e.preventDefault();if(dragIndex!==null){let [x]=order.splice(dragIndex,1);order.splice(i,0,x);dragIndex=null;renderOrder()}});root.appendChild(card)})}
+function move(i,d){let j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];renderOrder()}
+function shuffleOrder(){order=[...original].sort(()=>Math.random()-.5);document.getElementById('order-feedback').className='feedback';renderOrder()}
+function checkOrder(){let ok=order.every((x,i)=>x===original[i]);showFeedback('order-feedback',ok?'good':'bad',ok?'Perfekt! Die Reihenfolge stimmt.':'Noch nicht ganz. Tipp: Ordne die Bilder nach den Jahren 2022, 2023, 2024 und 2025.')}
+renderOrder();
+const gapSlider=document.getElementById('gap-slider');
+gapSlider.addEventListener('input',()=>document.getElementById('gap-value').textContent=gapSlider.value);
+function checkGap(){let guess=Number(gapSlider.value),answer=399,diff=Math.abs(guess-answer);let msg=diff===0?'Genau richtig: 399 Tage!':`Du lagst ${diff} Tage daneben. Der Abstand beträgt 399 Tage.`;showFeedback('gap-feedback',diff<=14?'good':'bad',msg)}
+</script></body></html>
