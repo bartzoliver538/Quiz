@@ -34,6 +34,27 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .note{color:var(--muted);font-size:.9rem}.video-empty{border:1px dashed #59647b;border-radius:15px;padding:25px;text-align:center;color:var(--muted)}
 footer{text-align:center;color:#818da2;padding:0 16px 35px;font-size:.85rem}
 @media(min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.sort-card img{height:240px}}
+
+/* Kategorie-Vollbild: jede Sektion bleibt unabhängig bedienbar */
+section{position:relative;padding-bottom:72px}
+.fullscreen-btn{position:absolute;right:16px;bottom:14px;z-index:5}
+section:fullscreen,section.category-fullscreen-fallback{
+  width:100vw;height:100vh;max-width:none;min-height:100vh;max-height:100vh;
+  margin:0;padding:clamp(16px,3vw,34px);padding-bottom:76px;
+  border-radius:0;overflow-y:auto;background:#1a2030;
+}
+section:fullscreen{border:0}
+section.category-fullscreen-fallback{
+  position:fixed;inset:0;z-index:9999;border:0;
+}
+section:fullscreen .fullscreen-btn,
+section.category-fullscreen-fallback .fullscreen-btn{position:fixed;right:20px;bottom:20px}
+@media(max-width:600px){
+  section:fullscreen,section.category-fullscreen-fallback{padding:16px;padding-bottom:78px}
+  section:fullscreen .fullscreen-btn,
+  section.category-fullscreen-fallback .fullscreen-btn{right:12px;bottom:12px}
+}
+
 </style></head>
 <body>
 <header><div class="eyebrow">Ein kleines Erinnerungsquiz</div><h1>Weißt du noch?</h1><p>Bilder anschauen, Erinnerungen sortieren und dein Zeitgefühl testen.</p></header>
@@ -90,4 +111,54 @@ renderOrder();
 const gapSlider=document.getElementById('gap-slider');
 gapSlider.addEventListener('input',()=>document.getElementById('gap-value').textContent=gapSlider.value);
 function checkGap(){let guess=Number(gapSlider.value),answer=399,diff=Math.abs(guess-answer);let msg=diff===0?'Genau richtig: 399 Tage!':`Du lagst ${diff} Tage daneben. Der Abstand beträgt 399 Tage.`;showFeedback('gap-feedback',diff<=14?'good':'bad',msg)}
+
+// Vollbild je Kategorie (native Fullscreen API, mit Fallback für Browser ohne API)
+(function setupCategoryFullscreen(){
+  const sections=[...document.querySelectorAll('main > section')];
+  let fallbackSection=null;
+  function activeSection(){return document.fullscreenElement || fallbackSection}
+  function syncButtons(){
+    const active=activeSection();
+    sections.forEach(section=>{
+      const btn=section.querySelector('.fullscreen-btn');
+      const isActive=active===section;
+      btn.textContent=isActive?'Vollbild verlassen':'⛶ Vollbild';
+      btn.setAttribute('aria-label',isActive?'Vollbild verlassen':'Kategorie im Vollbild öffnen');
+      btn.title=isActive?'Vollbild verlassen':'Diese Kategorie im Vollbild öffnen';
+    });
+  }
+  async function leaveFullscreen(){
+    if(document.fullscreenElement && document.exitFullscreen){
+      try{await document.exitFullscreen()}catch(e){}
+    }
+    if(fallbackSection){
+      fallbackSection.classList.remove('category-fullscreen-fallback');
+      fallbackSection=null;
+    }
+    syncButtons();
+  }
+  sections.forEach(section=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='fullscreen-btn';
+    btn.textContent='⛶ Vollbild';
+    btn.addEventListener('click',async()=>{
+      if(activeSection()===section){await leaveFullscreen();return}
+      if(activeSection()) await leaveFullscreen();
+      if(section.requestFullscreen){
+        try{await section.requestFullscreen();return}catch(e){}
+      }
+      fallbackSection=section;
+      section.classList.add('category-fullscreen-fallback');
+      syncButtons();
+    });
+    section.appendChild(btn);
+  });
+  document.addEventListener('fullscreenchange',syncButtons);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && fallbackSection) leaveFullscreen();
+  });
+  syncButtons();
+})();
+
 </script></body></html>
