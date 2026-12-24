@@ -83,6 +83,116 @@ section.category-fullscreen-fallback .sort-card img{
   section.category-fullscreen-fallback .sort-card img{height:min(34vh,260px)}
 }
 
+
+/* Vollbild-Korrektur v5: keine Bildausschnitte, responsive Begrenzung */
+section:fullscreen,
+section.category-fullscreen-fallback{
+  box-sizing:border-box;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  min-height:100vh;
+  min-height:100dvh;
+  max-height:100vh;
+  max-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+section:fullscreen .section-head,
+section.category-fullscreen-fallback .section-head{
+  flex:0 0 auto;
+}
+section:fullscreen .viewer,
+section.category-fullscreen-fallback .viewer{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:calc(100vh - 230px);
+  height:calc(100dvh - 230px);
+  min-height:0;
+  max-height:none;
+  overflow:hidden;
+}
+section:fullscreen .viewer img,
+section.category-fullscreen-fallback .viewer img{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+section:fullscreen .quiz-image,
+section.category-fullscreen-fallback .quiz-image{
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  max-height:calc(100vh - 245px);
+  max-height:calc(100dvh - 245px);
+  object-fit:contain;
+  flex:0 0 auto;
+}
+section:fullscreen#abstand .quiz-image,
+section.category-fullscreen-fallback#abstand .quiz-image{
+  width:calc(50% - 8px);
+  height:auto;
+  max-height:calc(100vh - 310px);
+  max-height:calc(100dvh - 310px);
+  object-fit:contain;
+}
+section:fullscreen .cards,
+section.category-fullscreen-fallback .cards{
+  flex:0 0 auto;
+}
+section:fullscreen .sort-card img,
+section.category-fullscreen-fallback .sort-card img{
+  display:block;
+  width:100%;
+  height:min(34vh,300px);
+  max-height:300px;
+  object-fit:contain;
+}
+section:fullscreen .range-wrap,
+section:fullscreen .controls,
+section:fullscreen .feedback,
+section.category-fullscreen-fallback .range-wrap,
+section.category-fullscreen-fallback .controls,
+section.category-fullscreen-fallback .feedback{
+  flex:0 0 auto;
+}
+@media(max-width:700px){
+  section:fullscreen,
+  section.category-fullscreen-fallback{
+    padding:12px 12px 76px;
+  }
+  section:fullscreen .viewer,
+  section.category-fullscreen-fallback .viewer{
+    height:calc(100vh - 205px);
+    height:calc(100dvh - 205px);
+  }
+  section:fullscreen .quiz-image,
+  section.category-fullscreen-fallback .quiz-image{
+    max-height:calc(100vh - 220px);
+    max-height:calc(100dvh - 220px);
+  }
+  section:fullscreen#abstand .quiz-image,
+  section.category-fullscreen-fallback#abstand .quiz-image{
+    max-height:calc(100vh - 280px);
+    max-height:calc(100dvh - 280px);
+  }
+  section:fullscreen .sort-card img,
+  section.category-fullscreen-fallback .sort-card img{
+    height:min(30vh,220px);
+    max-height:220px;
+  }
+}
+
 </style></head>
 <body>
 <header><div class="eyebrow">Ein kleines Erinnerungsquiz</div><h1>Weißt du noch?</h1><p>Bilder anschauen, Erinnerungen sortieren und dein Zeitgefühl testen.</p></header>
