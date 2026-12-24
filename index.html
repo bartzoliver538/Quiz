@@ -49,10 +49,38 @@ section.category-fullscreen-fallback{
 }
 section:fullscreen .fullscreen-btn,
 section.category-fullscreen-fallback .fullscreen-btn{position:fixed;right:20px;bottom:20px}
+/* Bilder nutzen im Kategorie-Vollbild die verfügbare Fläche aus,
+   bleiben dabei aber immer proportional (object-fit:contain). */
+section:fullscreen .viewer,
+section.category-fullscreen-fallback .viewer{
+  height:calc(100vh - 230px);min-height:220px;max-height:none;
+}
+section:fullscreen .viewer img,
+section.category-fullscreen-fallback .viewer img{
+  width:100%;height:100%;max-width:100%;max-height:none;object-fit:contain;
+}
+section:fullscreen .quiz-image,
+section.category-fullscreen-fallback .quiz-image{
+  width:100%;height:min(72vh,calc(100vh - 250px));max-height:none;object-fit:contain;
+}
+section:fullscreen#abstand .quiz-image,
+section.category-fullscreen-fallback#abstand .quiz-image{
+  height:min(58vh,calc(100vh - 300px));
+}
+section:fullscreen .sort-card img,
+section.category-fullscreen-fallback .sort-card img{
+  height:min(42vh,380px);max-height:none;object-fit:contain;
+}
 @media(max-width:600px){
   section:fullscreen,section.category-fullscreen-fallback{padding:16px;padding-bottom:78px}
   section:fullscreen .fullscreen-btn,
   section.category-fullscreen-fallback .fullscreen-btn{right:12px;bottom:12px}
+  section:fullscreen .viewer,
+  section.category-fullscreen-fallback .viewer{height:calc(100vh - 245px);min-height:180px}
+  section:fullscreen .quiz-image,
+  section.category-fullscreen-fallback .quiz-image{height:min(65vh,calc(100vh - 270px))}
+  section:fullscreen .sort-card img,
+  section.category-fullscreen-fallback .sort-card img{height:min(34vh,260px)}
 }
 
 </style></head>
