@@ -38,13 +38,15 @@ footer{text-align:center;color:#818da2;padding:0 16px 35px;font-size:.85rem}
 <body>
 <header><div class="eyebrow">Ein kleines Erinnerungsquiz</div><h1>Weißt du noch?</h1><p>Bilder anschauen, Erinnerungen sortieren und dein Zeitgefühl testen.</p></header>
 <nav>
-<a href="#onki">Onki</a><a href="#schoene">Schöne Bilder</a><a href="#wann">Wann war das?</a><a href="#weihnachten">Weihnachten</a><a href="#videos">Filme</a><a href="#abstand">Zeitabstand</a>
+<a href="#onki">Onki</a><a href="#schoene">Schöne Bilder</a><a href="#witze">Witze</a><a href="#wann">Wann war das?</a><a href="#weihnachten">Weihnachten</a><a href="#videos">Filme</a><a href="#abstand">Zeitabstand</a>
 </nav>
 <main>
 <section id="onki"><div class="section-head"><div><h2>Onki</h2><p class="sub">Alle Bilder nacheinander ansehen.</p></div><div class="counter" id="onki-count"></div></div>
 <div class="viewer"><img id="onki-img" alt="Onki-Bild"></div><div class="controls"><button onclick="step('onki',-1)">← Zurück</button><button onclick="step('onki',1)">Weiter →</button></div><div class="dots" id="onki-dots"></div></section>
 <section id="schoene"><div class="section-head"><div><h2>Schöne Bilder</h2><p class="sub">Eine kleine Galerie.</p></div><div class="counter" id="schoene-count"></div></div>
 <div class="viewer"><img id="schoene-img" alt="Schönes Erinnerungsbild"></div><div class="controls"><button onclick="step('schoene',-1)">← Zurück</button><button onclick="step('schoene',1)">Weiter →</button></div><div class="dots" id="schoene-dots"></div></section>
+<section id="witze"><div class="section-head"><div><h2>Witze</h2><p class="sub">Alle Bilder nacheinander ansehen.</p></div><div class="counter" id="witze-count"></div></div>
+<div class="viewer"><img id="witze-img" alt="Witz-Bild"></div><div class="controls"><button onclick="step('witze',-1)">← Zurück</button><button onclick="step('witze',1)">Weiter →</button></div><div class="dots" id="witze-dots"></div></section>
 <section id="wann"><div class="section-head"><div><h2>Wann wurde das aufgenommen?</h2><p class="sub">Schätze das Datum mit dem Schieberegler.</p></div></div>
 <img class="quiz-image" src="assets/wann-01.jpg" alt="Datumsquiz-Bild">
 <div class="range-wrap"><div class="guess" id="date-value">23.12.2020</div><input id="date-slider" type="range" min="0" max="6208" value="4018"><div class="range-labels"><span>2010</span><span>2026</span></div></div>
@@ -61,14 +63,15 @@ footer{text-align:center;color:#818da2;padding:0 16px 35px;font-size:.85rem}
 <script>
 const galleries={
  onki:["onki-01.jpg", "onki-02.jpg", "onki-03.jpg", "onki-04.jpg", "onki-05.jpg", "onki-06.jpg", "onki-07.jpg", "onki-08.jpg", "onki-09.jpg", "onki-10.jpg", "onki-11.jpg", "onki-12.jpg", "onki-13.jpg", "onki-14.jpg", "onki-15.jpg", "onki-16.jpg", "onki-17.jpg", "onki-18.jpg", "onki-19.jpg", "onki-20.jpg", "onki-21.jpg", "onki-22.jpg", "onki-23.jpg", "onki-24.jpg", "onki-25.jpg", "onki-26.jpg", "onki-27.jpg", "onki-28.jpg", "onki-29.jpg", "onki-30.jpg", "onki-31.jpg"],
- schoene:["schoene-bilder-01.jpg", "schoene-bilder-02.jpg", "schoene-bilder-03.jpg", "schoene-bilder-04.jpg", "schoene-bilder-05.jpg", "schoene-bilder-06.jpg"]
+ schoene:["schoene-bilder-01.jpg", "schoene-bilder-02.jpg", "schoene-bilder-03.jpg", "schoene-bilder-04.jpg", "schoene-bilder-05.jpg", "schoene-bilder-06.jpg"],
+ witze:["witze-01.jpg", "witze-02.jpg", "witze-03.jpg", "witze-04.jpg", "witze-05.jpg", "witze-06.jpg", "witze-07.jpg", "witze-08.jpg", "witze-09.jpg", "witze-10.jpg"]
 };
-const state={onki:0,schoene:0};
+const state={onki:0,schoene:0,witze:0};
 function renderGallery(k){const a=galleries[k],i=state[k];document.getElementById(k+'-img').src='assets/'+a[i];document.getElementById(k+'-count').textContent=(i+1)+' / '+a.length;document.getElementById(k+'-dots').innerHTML=a.map((_,n)=>`<span class="dot ${n===i?'active':''}"></span>`).join('')}
 function step(k,d){state[k]=(state[k]+d+galleries[k].length)%galleries[k].length;renderGallery(k)}
 Object.keys(galleries).forEach(renderGallery);
 const start=new Date(Date.UTC(2010,0,1));
-const targetDate=new Date(Date.UTC(2026,11,23));
+const targetDate=new Date(Date.UTC(2024,11,29));
 const targetDay=Math.round((targetDate-start)/86400000);
 const dateSlider=document.getElementById('date-slider');
 function chosenDate(){let d=new Date(start);d.setUTCDate(d.getUTCDate()+Number(dateSlider.value));return d}
